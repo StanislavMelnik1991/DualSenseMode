@@ -44,7 +44,7 @@ end
 
 # Подключаем части мода сами (через eval), чтобы ошибка загрузки попала в лог,
 # а не в модальное окно msgbox из игрового load_script.
-%w[src/logger.rb src/config.rb src/dualsense_report.rb src/xinput_bridge.rb src/hid_device.rb src/input_hook.rb].each do |rel|
+%w[src/logger.rb src/config.rb src/dualsense_report.rb src/xinput_bridge.rb src/hid_device.rb src/mouse_emitter.rb src/touchpad_mouse.rb src/input_hook.rb].each do |rel|
   begin
     path = DualSenseMode::ROOT + rel
     eval(File.open(path, "rb") { |f| f.read }, TOPLEVEL_BINDING, path)

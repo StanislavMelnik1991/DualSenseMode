@@ -18,7 +18,10 @@ module DualSenseMode
 # swap_face        true|false  — поменять местами ✕ (A) и ○ (B)
 # ps_as            none|back|start|a|b|x|y|lb|rb|lt|rt|l3|r3 — кнопка PS
 # touchpad_as      none|back|start|a|b|x|y|lb|rb|lt|rt|l3|r3 — нажатие на тачпад
-# touchpad_mouse   off|on      — тачпад как мышь (экспериментально, требует координат тачпада)
+# touchpad_mouse   off|on      — тачпад как мышь: палец на тачпаде двигает курсор,
+#                    клик тачпада = ЛКМ. Работает только при включённом в игре режиме
+#                    мыши (MouseEnable = ON); пока режим выключен, клик работает как touchpad_as.
+# touchpad_sensitivity 0.1..5  — чувствительность тачпада (1.0 = 1:1 к экрану 1920x1080)
 # trigger_threshold 0..1       — порог цифрового срабатывания L2/R2
 # debug_log        true|false  — писать в DualSenseMode.log каждое изменение состояния
 enabled = true
@@ -28,6 +31,7 @@ swap_face = false
 ps_as = start
 touchpad_as = back
 touchpad_mouse = off
+touchpad_sensitivity = 1.0
 trigger_threshold = 0.5
 debug_log = false
 CONF
@@ -40,6 +44,7 @@ CONF
       "ps_as" => "start",
       "touchpad_as" => "back",
       "touchpad_mouse" => "off",
+      "touchpad_sensitivity" => "1.0",
       "trigger_threshold" => "0.5",
       "debug_log" => "false"
     } unless const_defined?(:DEFAULTS)
@@ -115,6 +120,12 @@ CONF
     def touchpad_mouse?
       v = @values["touchpad_mouse"].to_s.strip.downcase
       v == "on" || v == "true" || v == "1"
+    end
+
+    def touchpad_sensitivity
+      f = @values["touchpad_sensitivity"].to_f
+      return 1.0 if f <= 0.0
+      f > 5.0 ? 5.0 : f
     end
 
     def deadzone

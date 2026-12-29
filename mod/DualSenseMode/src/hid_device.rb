@@ -10,6 +10,7 @@ module DualSenseMode
     PIDS = [0x0CE6, 0x0DF2] unless const_defined?(:PIDS)
 
     GENERIC_READ = 0x80000000
+    GENERIC_WRITE = 0x40000000
     FILE_SHARE_RW = 3
     OPEN_EXISTING = 3
     FILE_FLAG_OVERLAPPED = 0x40000000
@@ -20,7 +21,7 @@ module DualSenseMode
     WAIT_OBJECT_0 = 0
     WAIT_TIMEOUT = 0x102
     INVALID_HANDLE = 0xFFFFFFFF
-    MAX_READS_PER_POLL = 16
+    MAX_READS_PER_POLL = 32
     REOPEN_INTERVAL = 1.0
 
     attr_reader :report_len, :layout_hint
@@ -35,6 +36,7 @@ module DualSenseMode
       @retry_after = 0.0
       @available = false
       @path = nil
+      @write_handle = nil
       @api = {}
       init_api
     end
@@ -107,11 +109,47 @@ module DualSenseMode
       nil
     end
 
+    # CRC32 (poly 0xEDB88320) для выходных отчётов Bluetooth
+    CRC_TABLE = (0..255).map do |i|
+      c = i
+      8.times { c = (c & 1) == 1 ? (0xEDB88320 ^ (c >> 1)) : (c >> 1) }
+      c
+    end unless const_defined?(:CRC_TABLE)
+
+    def crc32_update(crc, data)
+      crc ^= 0xFFFFFFFF
+      data.each_byte do |b|
+        crc = CRC_TABLE[(crc ^ b) & 0xFF] ^ (crc >> 8)
+      end
+      crc ^ 0xFFFFFFFF
+    end
+
+    # Перевести DualSense (Bluetooth) в расширенный режим: отчёты 0x31 с
+    # сенсорами и тачпадом. Шлём валидный output report 0x31 (пустые эффекты)
+    # с CRC32 по (0xA2 + данные) в конце — как SDL/DS4Windows.
+    def send_bt_init_report
+      data = "\0" * 78
+      data[0, 3] = [0x31, 0x00, 0x10].pack("C3")
+      hdr = [0xA2].pack("C")
+      crc = crc32_update(crc32_update(0, hdr), data[0, 74])
+      data[74, 4] = [crc].pack("L")
+      written = "\0\0\0\0"
+      ok = @api[:write_file].call(@write_handle, data, 78, written, 0)
+      if ok == 0
+        Log.info("BT enhanced-mode report failed (err=#{@api[:last_error].call})")
+      else
+        Log.info("BT enhanced mode requested (output report 0x31)")
+      end
+    rescue Exception => e
+      Log.error("send_bt_init_report failed: #{e.class}: #{e.message}")
+    end
+
     private
 
     def init_api
       @api[:create_file]     = Win32API.new("kernel32", "CreateFileA", "pllplll", "l")
       @api[:read_file]       = Win32API.new("kernel32", "ReadFile", "lplpp", "l")
+      @api[:write_file]      = Win32API.new("kernel32", "WriteFile", "lplpp", "l")
       @api[:overlapped_result] = Win32API.new("kernel32", "GetOverlappedResult", "lppl", "l")
       @api[:create_event]    = Win32API.new("kernel32", "CreateEventA", "pllp", "l")
       @api[:reset_event]     = Win32API.new("kernel32", "ResetEvent", "l", "l")
@@ -242,7 +280,27 @@ module DualSenseMode
       end
 
       Log.info("DualSense connected: vid=0x#{vid.to_s(16)} pid=0x#{pid.to_s(16)} inputReport=#{report_len} bytes")
+
+      # Bluetooth: переводим пад в расширенный режим (0x31), чтобы получать
+      # координаты тачпада и сенсоры (в simple-режиме 0x01 их нет).
+      if path.downcase.include?("00001124")
+        @write_handle = open_write_handle(path)
+        if @write_handle
+          send_bt_init_report
+          @api[:close_handle].call(@write_handle)
+          @write_handle = nil
+        end
+      end
       true
+    end
+
+    def open_write_handle(path)
+      h = @api[:create_file].call(path + "\0", GENERIC_WRITE, FILE_SHARE_RW, 0, OPEN_EXISTING, 0, 0)
+      if h.nil? || h == 0 || h == -1 || h == INVALID_HANDLE
+        Log.info("CreateFileA(write) failed (err=#{@api[:last_error].call})")
+        return nil
+      end
+      h
     end
 
     def start_read

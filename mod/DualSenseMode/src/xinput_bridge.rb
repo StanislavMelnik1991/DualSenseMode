@@ -44,7 +44,7 @@ module DualSenseMode
       @packet = 0
     end
 
-    def build(rep)
+    def build(rep, tp_click_to_mouse = false)
       @packet = (@packet + 1) & 0x0FFFFFFF
 
       btn = 0
@@ -82,7 +82,9 @@ module DualSenseMode
       ps = (rep.b2 & 0x01) != 0
       tp = (rep.b2 & 0x02) != 0
       btn, l2, r2 = apply_target(@config.ps_as, ps, btn, l2, r2)
-      btn, l2, r2 = apply_target(@config.touchpad_as, tp, btn, l2, r2)
+      unless tp_click_to_mouse
+        btn, l2, r2 = apply_target(@config.touchpad_as, tp, btn, l2, r2)
+      end
 
       lx = clamp16((rep.lx.to_i - 128) * 256)
       ly = clamp16((128 - rep.ly.to_i) * 256)   # в XInput вверх = +

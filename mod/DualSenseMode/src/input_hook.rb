@@ -42,7 +42,18 @@ module DualSenseMode
         if rep.nil?
           Log.debug("unrecognized report: len=#{raw.bytesize} id=0x#{raw.getbyte(0).to_s(16)}")
         else
-          st = DualSenseMode.bridge.build(rep)
+          tp = touchpad
+          tp_active = tp.active?
+          if tp_active != @tp_active
+            @tp_active = tp_active
+            Log.info("touchpad_mouse #{tp_active ? 'active' : 'inactive'}")
+          end
+          st = DualSenseMode.bridge.build(rep, tp_active)
+          if tp_active
+            tp.process(rep, (rep.b2 & 0x02) != 0)
+          else
+            tp.reset
+          end
           @last_state = st
           log_state(rep, st)
         end
@@ -50,6 +61,10 @@ module DualSenseMode
       end
       return @last_state if dev.connected?
       @last_state = nil
+    end
+
+    def self.touchpad
+      @touchpad ||= TouchpadMouse.new(DualSenseMode.config)
     end
 
     def self.log_state(rep, st)
