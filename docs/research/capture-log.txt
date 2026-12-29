@@ -1,0 +1,18 @@
+# Вывод probe_dualsense.py (DualSense подключён по Bluetooth, DS4Windows/Steam Input не активны)
+# Дата запуска: 2026-12-29, хост Windows 11, python 3.14
+
+== XInput ==
+  slot 0: ret=1167 (1167 = ERROR_DEVICE_NOT_CONNECTED) packet=0 buttons=0x0000
+  slot 1: ret=1167 (1167 = ERROR_DEVICE_NOT_CONNECTED) packet=0 buttons=0x0000
+  slot 2: ret=1167 (1167 = ERROR_DEVICE_NOT_CONNECTED) packet=0 buttons=0x0000
+  slot 3: ret=1167 (1167 = ERROR_DEVICE_NOT_CONNECTED) packet=0 buttons=0x0000
+== HID (Sony VID 054C) ==
+  path   : \\?\hid#{00001124-0000-1000-8000-00805f9b34fb}_vid&0002054c_pid&0ce6#c&294bcbcb&2&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}
+  vid=0x054c pid=0x0ce6 product='DualSense Wireless Controller'
+  inputReportLen=78 outputReportLen=547 usagePage=0x01 usage=0x05
+== input reports ==
+  len=78 id=0x01 : 01 55 7a 7d 84 08 00 0c 00 00 00 01 00 c1 ae fd
+  len=78 id=0x01 : 01 45 72 7d 84 08 00 10 00 00 00 01 00 c1 ae fd
+  len=78 id=0x01 : 01 40 72 7d 84 08 00 14 00 00 00 01 00 c1 ae fd
+  len=78 id=0x01 : 01 3b 77 7d 85 08 00 18 00 00 00 01 00 c1 ae fd
+  len=78 id=0x01 : 01 39 79 7d 85 08 00 1c 00 00 00 01 00 c1 ae fd
