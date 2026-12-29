@@ -4,17 +4,33 @@
 **DualSense (PS5)** так же, как она видит его при запуске через Steam: нажатия доходят до игры
 через её собственный геймпад-слой (`WolfPad`), без внешних эмуляторов вроде DS4Windows/Steam Input.
 
-Статус: **этап 0 — анализ и план** (код мода ещё не написан).
+Статус: **базовый уровень реализован и проверен smoke-тестом** — мод грузится в игре, находит DualSense
+по HID (Bluetooth, `id=0x01`, 78 байт), декодирует кнопки/стики и отдаёт их в `WolfPad` (в логе:
+`○ → buttons=0x2000 (B)`, `✕ → buttons=0x1000 (A)`). Осталось ручное тестирование в игре (фаза 6)
+и опциональные фазы 7 (вибрация, тачпад-как-мышь, расширенные отчёты).
 
 ## Документы
 
 | Файл | Что внутри |
 |---|---|
-| [docs/01-analysis.md](docs/01-analysis.md) | Анализ: как игра читает ввод, почему DualSense не виден, варианты решения, архитектура, риски |
-| [docs/02-plan.md](docs/02-plan.md) | План работ по фазам, критерии приёмки, структура репозитория, открытые вопросы |
+| [docs/01-analysis.md](docs/01-analysis.md) | Анализ: как игра читает ввод, почему DualSense не виден, варианты решения, архитектура, риски, решения пользователя |
+| [docs/02-plan.md](docs/02-plan.md) | План работ по фазам, статусы, критерии приёмки, структура репозитория |
 | [docs/dualsense-protocol.md](docs/dualsense-protocol.md) | Формат HID-отчётов DualSense (проверено на живом устройстве) и таблица маппинга кнопок |
+| [docs/testing.md](docs/testing.md) | Результаты smoke-теста и чек-лист ручной проверки в игре |
+| [mod/DualSenseMode/](mod/DualSenseMode/) | **Сам мод** (`_ModInfo.json`, `DualSenseMode.rb`, `src/*.rb`, README) |
 | [docs/research/probe_dualsense.py](docs/research/probe_dualsense.py) | Скрипт-разведчик: XInput-слоты, HID-устройства Sony, чтение отчётов |
-| [docs/research/capture-log.txt](docs/research/capture-log.txt) | Фактический вывод разведчика на этом ПК |
+| [docs/research/capture-log.txt](docs/research/capture-log.txt) | Вывод разведчика (XInput 1167, HID-путь, сырые отчёты) |
+| [docs/research/game-smoke-test.log](docs/research/game-smoke-test.log) | Лог мода из игры: загрузка, подключение DualSense, нажатия ○ и ✕ |
+
+## Как продолжить на другой машине
+
+1. `git clone https://github.com/StanislavMelnik1991/DualSenseMode.git`
+2. Установить мод: скопировать `mod/DualSenseMode` в `<LonaRPG>/ModScripts/_Mods/DualSenseMode`,
+   в `UserData/GameMods.ini` добавить `[DualSenseMode]` / `Banned = 0` / `LoadOrder = 2`
+   (или включить в игровом меню модов).
+3. Для отладки: в `config.ini` мода поставить `debug_log = true` и смотреть `DualSenseMode.log`.
+4. Дальше по плану: ручной чек-лист из `docs/testing.md` (фаза 6), затем фаза 7
+   (вибрация, тачпад-как-мышь — см. `docs/02-plan.md`).
 
 ## Кратко о решении
 
@@ -22,9 +38,9 @@
   **только XInput** (`XINPUT1_3.dll`), а DualSense — HID-устройство, XInput-слота у него нет
   (`XInputGetState` возвращает 1167 на всех слотах).
 - Мод переопределяет `WolfPad.get_state` и читает DualSense напрямую через HID
-  (Win32API: SetupAPI + hid.dll + kernel32), возвращая состояние в XInput-формате.
-  Дальше работает всё родное: маппинг из игрового меню `[GamePad]`, PS-иконки
-  (`GamePadUImode = PS`), индикатор геймпада на титуле, подсказки.
+  (Win32API: SetupAPI + hid.dll + kernel32, overlapped-чтение раз в кадр), возвращая состояние
+  в XInput-формате. Дальше работает всё родное: маппинг из игрового меню `[GamePad]`,
+  PS-иконки (`GamePadUImode = PS`), индикатор геймпада на титуле, подсказки.
 - Установка: папка мода в `ModScripts/_Mods/DualSenseMode/` + включение в `UserData/GameMods.ini`.
 
 ## Целевая игра

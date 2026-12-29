@@ -1,0 +1,11 @@
+{
+  "id": "dualsensemode",
+  "version": "0.1.0",
+  "name": "DualSenseMode",
+  "description": "DualSense (PS5) controller support for LonaRPG.\nReads the pad via HID and feeds it to the game's native WolfPad (XInput) layer: buttons, sticks, triggers. Works with the in-game [GamePad] key mapping and PS glyphs.",
+  "entry": "DualSenseMode.rb",
+  "requires": {
+    "LonaRPG": [">=", 0.990]
+  },
+  "before": []
+}

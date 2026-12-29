@@ -1,0 +1,6 @@
+# runtime-файлы мода (создаются в игре, в репозиторий не входят)
+mod/DualSenseMode/config.ini
+mod/DualSenseMode/DualSenseMode.log
+
+# копия в игре
+ModScripts/_Mods/DualSenseMode/config.ini

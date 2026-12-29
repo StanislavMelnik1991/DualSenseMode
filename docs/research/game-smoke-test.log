@@ -1,0 +1,17 @@
+# Лог мода из игры (ModScripts/_Mods/DualSenseMode/DualSenseMode.log), smoke-тест 2026-12-29
+# LonaRPG B.0.10.7.5.13, DualSense по Bluetooth, config.ini: debug_log=true, mode=auto
+# 09:41:52 мод загружен, шим WolfPad установлен; 09:41:56 DualSense открыт (inputReport=78 байт);
+# 09:42:20 нажата ○ (face=0x4) -> WolfPad buttons=0x2000 (B); отпущена -> 0x0;
+# 09:42:27 нажата ✕ (face=0x2) -> WolfPad buttons=0x1000 (A);
+# далее в логе идут строки движения левого стика (l=..., ...) — опущены, всего строк: 121.
+
+[2026-12-29 09:41:52] INFO: DualSenseMode 0.1.0 loaded (enabled=true mode=auto)
+[2026-12-29 09:41:52] INFO: WolfPad hook installed
+[2026-12-29 09:41:56] INFO: DualSense connected: vid=0x54c pid=0xce6 inputReport=78 bytes
+[2026-12-29 09:41:58] DEBUG: state buttons=0x0 lt=0 rt=0 l=768,-1024 r=-256,512 | layout=simple id=0x1 len=78 face=0x0 hat=8 b1=0x0 b2=0x0 l2=0 r2=0 l=131,132 r=127,126
+[2026-12-29 09:42:20] DEBUG: state buttons=0x2000 lt=0 rt=0 l=768,-1024 r=-256,512 | layout=simple id=0x1 len=78 face=0x4 hat=8 b1=0x0 b2=0x0 l2=0 r2=0 l=131,132 r=127,126
+[2026-12-29 09:42:27] DEBUG: state buttons=0x1000 lt=0 rt=0 l=-512,-256 r=-256,512 | layout=simple id=0x1 len=78 face=0x2 hat=8 b1=0x0 b2=0x0 l2=0 r2=0 l=126,129 r=127,126
+[2026-12-29 09:42:27] DEBUG: state buttons=0x2000 lt=0 rt=0 l=-512,-256 r=-256,512 | layout=simple id=0x1 len=78 face=0x4 hat=8 b1=0x0 b2=0x0 l2=0 r2=0 l=126,129 r=127,126
+[2026-12-29 09:41:58] DEBUG: state buttons=0x0 lt=0 rt=0 l=768,-1024 r=-256,512 | layout=simple id=0x1 len=78 face=0x0 hat=8 b1=0x0 b2=0x0 l2=0 r2=0 l=131,132 r=127,126
+[2026-12-29 09:42:20] DEBUG: state buttons=0x0 lt=0 rt=0 l=768,-1024 r=-256,512 | layout=simple id=0x1 len=78 face=0x0 hat=8 b1=0x0 b2=0x0 l2=0 r2=0 l=131,132 r=127,126
+... (строки со стиками опущены)
