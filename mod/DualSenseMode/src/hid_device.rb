@@ -52,6 +52,20 @@ module DualSenseMode
     # Возвращает строку с последним полученным отчётом или nil.
     def poll
       return nil unless @available
+      begin
+        poll_inner
+      rescue Exception => e
+        Log.error("HID poll failed, HID disabled: #{e.class}: #{e.message}")
+        begin
+          close
+        rescue Exception
+        end
+        @available = false
+        nil
+      end
+    end
+
+    def poll_inner
       if @handle.nil?
         now = Time.now.to_f
         return nil if now < @retry_after

@@ -16,6 +16,7 @@
 | [docs/01-analysis.md](docs/01-analysis.md) | Анализ: как игра читает ввод, почему DualSense не виден, варианты решения, архитектура, риски, решения пользователя |
 | [docs/02-plan.md](docs/02-plan.md) | План работ по фазам, статусы, критерии приёмки, структура репозитория |
 | [docs/dualsense-protocol.md](docs/dualsense-protocol.md) | Формат HID-отчётов DualSense (проверено на живом устройстве) и таблица маппинга кнопок |
+| [docs/joiplay-android.md](docs/joiplay-android.md) | Android/JoiPlay: почему мод там не работает (mkxp, Win32API-заглушка) и как устроен keymap.json |
 | [docs/testing.md](docs/testing.md) | Результаты smoke-теста и чек-лист ручной проверки в игре |
 | [mod/DualSenseMode/](mod/DualSenseMode/) | **Сам мод** (`_ModInfo.json`, `DualSenseMode.rb`, `src/*.rb`, README) |
 | [docs/research/probe_dualsense.py](docs/research/probe_dualsense.py) | Скрипт-разведчик: XInput-слоты, HID-устройства Sony, чтение отчётов |

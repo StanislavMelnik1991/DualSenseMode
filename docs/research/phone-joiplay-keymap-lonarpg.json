@@ -1,0 +1,77 @@
+[
+    {
+        "button": 96,
+        "keycode": 66,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 97,
+        "keycode": 52,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 99,
+        "keycode": 29,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 100,
+        "keycode": 47,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 102,
+        "keycode": 35,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 103,
+        "keycode": 46,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 104,
+        "keycode": 45,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 105,
+        "keycode": 51,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 106,
+        "keycode": 113,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 107,
+        "keycode": 59,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 108,
+        "keycode": 34,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 109,
+        "keycode": 111,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 110,
+        "keycode": 33,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 188,
+        "keycode": 69,
+        "device": "DualSense Wireless Controller"
+    },
+    {
+        "button": 189,
+        "keycode": 70,
+        "device": "DualSense Wireless Controller"
+    }
+]

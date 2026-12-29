@@ -34,6 +34,7 @@ module DualSenseMode
     @config = Config.new(ROOT + "config.ini")
     @bridge = XInputBridge.new(@config)
     Log.info("DualSenseMode #{VERSION} loaded (enabled=#{@config.enabled?} mode=#{@config.mode})")
+    Log.info("platform=#{RUBY_PLATFORM} win32api=#{defined?(Win32API) ? 'yes' : 'no'}") if defined?(RUBY_PLATFORM)
     if @config.enabled? && Hook.install
       Log.info("WolfPad hook installed")
     end

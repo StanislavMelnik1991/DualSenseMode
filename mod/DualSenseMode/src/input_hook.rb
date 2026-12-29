@@ -24,13 +24,20 @@ module DualSenseMode
     def self.state_for(pad_index)
       cfg = DualSenseMode.config
       orig = WolfPad.xinput_get_state(pad_index)
-      return orig if cfg.nil? || !cfg.enabled?
+      return orig if cfg.nil? || !cfg.enabled? || @failed
       mode = cfg.mode
       return orig if mode == "xinput"
       if mode == "auto" && orig && orig[0].to_i > 0
         return orig   # есть реальный XInput-пад — не мешаем ему
       end
-      ds = poll_state
+      begin
+        ds = poll_state
+      rescue Exception => e
+        # любая ошибка (например, платформа без Win32API/HID) — мод тихо выключается
+        @failed = true
+        Log.error("DualSense polling failed, mod disabled: #{e.class}: #{e.message} @ #{e.backtrace ? e.backtrace.first.to_s : ''}")
+        return orig
+      end
       ds || orig
     end
 
